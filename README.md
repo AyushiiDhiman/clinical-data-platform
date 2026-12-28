@@ -1,4 +1,4 @@
-# clinpipe - Mini Clinical Data Platform (Dumroo Hackathon, Problem 3)
+# clinpipe - Mini Clinical Data Platform 
 
 Raw patient CSVs -> one clean, private DuckDB store -> a counts-only query API.
 
