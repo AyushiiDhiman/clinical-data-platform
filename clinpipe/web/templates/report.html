@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>Cleaning report</h1>
+<p class="lead">Every rule is explained and counted. Nothing is dropped silently: each rejected row is kept in a ledger with its file, line number and rule.</p>
+<div class="card"><table><tr><th>File</th><th>Rows read</th><th>Rows kept</th><th>Rejected or removed</th></tr>
+{% for t, n in report.input_rows.items() %}<tr><td>{{ t }}.csv</td><td>{{ '{:,}'.format(n) }}</td><td>{{ '{:,}'.format(report.clean_rows[t]) }}</td><td>{{ '{:,}'.format(report.rejected_or_deduplicated_rows.get(t + '.csv', 0)) }}</td></tr>{% endfor %}</table></div>
+<h2>Rules and rows affected</h2>
+<div class="card">{% if report.rules %}<table><tr><th>Table</th><th>Rule</th><th>Kind</th><th>Rows</th><th>Why</th></tr>
+{% for r in report.rules %}<tr><td>{{ r.table }}</td><td><code>{{ r.rule_id }}</code></td><td><span class="chip {{ 'bad' if r.kind=='reject' else ('warn' if r.kind=='dedup' else 'ok') }}">{{ r.kind }}</span></td><td>{{ '{:,}'.format(r.rows_affected) }}</td><td class="small">{{ r.description }}</td></tr>{% endfor %}</table>
+{% else %}<p>No rule fired.</p>{% endif %}</div>
+<h2>Reject ledger</h2>
+<div class="card"><table><tr><th>File</th><th>Rule</th><th>Rows</th></tr>{% for f, r, n in by_rule %}<tr><td>{{ f }}</td><td><code>{{ r }}</code></td><td>{{ '{:,}'.format(n) }}</td></tr>{% else %}<tr><td colspan="3" class="small">Nothing was rejected.</td></tr>{% endfor %}</table>
+{% if sample %}<div class="small" style="margin-top:10px">First entries (file, line number in the source file, rule). No patient data is stored in the ledger:</div>
+<table><tr><th>File</th><th>Line</th><th>Rule</th></tr>{% for f, n, r in sample %}<tr><td>{{ f }}</td><td>{{ n }}</td><td><code>{{ r }}</code></td></tr>{% endfor %}</table>{% endif %}</div>{% endblock %}

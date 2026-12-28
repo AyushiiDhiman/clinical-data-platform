@@ -1,0 +1,10 @@
+*.key
+clinpipe_out/
+clinpipe_demo/
+demo_store/
+__pycache__/
+.pytest_cache/
+*.duckdb
+*.sqlite
+coherent-clinical-data-csv/
+*.csv

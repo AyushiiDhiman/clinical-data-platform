@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Bad-input lab</h1>
+<p class="lead">This builds a small made-up dataset, injects 14 deliberately bad records, runs the real pipeline, and checks that each one is handled the way the rules say. It takes a few seconds.</p>
+<form method="post"><button>Break the pipeline</button></form>
+{% if rows %}<div class="card result"><table><tr><th>#</th><th>Bad record</th><th>File : line</th><th>Expected</th><th>What the pipeline did</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ loop.index }}</td><td>{{ r.label }}</td><td><code>{{ r.file }}:{{ r.line }}</code></td><td class="small">{{ r.expected }}</td><td>{{ r.outcome }}</td><td><span class="chip {{ 'ok' if r.ok else 'bad' }}">{{ 'as expected' if r.ok else 'UNEXPECTED' }}</span></td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:10px">{{ rows | selectattr('ok') | list | length }} of {{ rows | length }} handled as expected. Every rejected row is in the reject ledger with its line number.</div></div>{% endif %}{% endblock %}

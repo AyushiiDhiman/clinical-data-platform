@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block body %}
+<h1>Ask a counting question</h1>
+<p class="lead">You get a number, never a record. Counts under {{ k }} are refused, and so is any question that would let two answers expose a few people.</p>
+<div class="card"><b>Quick examples</b>
+<form method="post" class="presets">{% for key, (name, _) in presets.items() %}<button class="ghost" name="preset" value="{{ key }}">{{ name }}</button>{% endfor %}</form>
+<form method="post"><b>Or build your own</b><div style="height:8px"></div>
+<div class="row"><div><label>Diagnosis code(s)</label><input name="diagnosis" placeholder="44054006, comma separated"></div>
+<div><label>Drug (generic name)</label><input name="drug" placeholder="metformin"></div>
+<div><label>Min age at first drug</label><input name="min_age_at_first_drug" placeholder="18"></div>
+<div><label>Max age at first drug</label><input name="max_age_at_first_drug"></div></div>
+<div class="row"><div><label>Lab code</label><input name="lab_code" placeholder="4548-4 (HbA1c)"></div>
+<div><label>Operator</label><select name="lab_op"><option>&gt;</option><option>&gt;=</option><option>&lt;</option><option>&lt;=</option><option>=</option></select></div>
+<div><label>Value</label><input name="lab_value" placeholder="5.7"></div>
+<div><label>Unit</label><input name="lab_unit" placeholder="%"></div>
+<div><label>&nbsp;</label><label style="font-weight:600;color:var(--ink)"><input type="checkbox" name="after_first_drug" style="width:auto"> only after the first drug date</label></div></div>
+<div class="row"><div><label>Gender</label><select name="gender"><option value="">any</option><option value="f">female</option><option value="m">male</option></select></div>
+<div><label>Race</label><input name="race" placeholder="e.g. asian"></div></div>
+<button>Count patients</button></form></div>
+{% if result %}<div class="card result">
+{% if title %}<div class="small">{{ title }}</div>{% endif %}
+{% if result.status == 'ok' %}<span class="chip ok">ANSWERED</span><div class="big">{{ result.count }} patients</div>
+{% elif result.status == 'refused' %}<span class="chip warn">REFUSED</span><div style="font-size:18px;margin-top:6px"><b>No number released.</b> {{ result.reason }}</div>
+{% else %}<span class="chip bad">NOT ALLOWED</span><div style="font-size:16px;margin-top:6px">{{ result.message }}</div>{% endif %}
+{% if pretty %}<div class="small" style="margin-top:8px">Query sent to the API:</div><pre>{{ pretty }}</pre>{% endif %}</div>{% endif %}
+<h2>Recent queries</h2><div class="card"><table><tr><th>Query</th><th>Outcome</th><th>Reason</th></tr>
+{% for t, s, o, r in history %}<tr><td><code>{{ s }}</code></td><td><span class="chip {{ 'ok' if o=='ok' else ('warn' if o=='refused' else 'bad') }}">{{ o }}</span></td><td class="small">{{ r or '' }}</td></tr>
+{% else %}<tr><td colspan="3" class="small">No queries yet.</td></tr>{% endfor %}</table></div>
+<p class="small">Try this: ask <b>Patients ever prescribed metformin</b>, then re-run it with a minimum age of 23. The second one gets refused, because the two answers would differ by only a few people.</p>
+{% endblock %}

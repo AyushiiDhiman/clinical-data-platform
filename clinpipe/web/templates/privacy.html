@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>What a researcher can see, and what never arrives</h1>
+<p class="lead">Identifying fields are removed before the store is built. Whatever is left is pseudonymised and date-shifted, and the result is audited.</p>
+<div class="grid">
+<div class="card"><b>Never reaches the store</b><ul class="small"><li>names, maiden names</li><li>addresses, zip codes, coordinates</li><li>SSN, driver's licence, passport</li><li>insurance payer IDs and all costs</li><li>time of day on every date</li></ul></div>
+<div class="card"><b>Replaced</b><ul class="small"><li>patient IDs and encounter IDs become keyed made-up IDs (the same person always gets the same ID, but the key is secret and is never written out)</li><li>every date of a patient moves by one secret amount (30 to 730 days), in all four files</li></ul></div>
+<div class="card"><b>Audit of this store</b><div style="margin-top:6px"><span class="chip {{ 'ok' if audit.passed else 'bad' }}">{{ 'PASSED' if audit.passed else 'FAILED' }}</span></div><div class="small" style="margin-top:6px">{{ audit.text_columns_scanned }} text columns and the report files were searched for any real identifier and for SSN or UUID patterns. On failure the run deletes the store.</div></div></div>
+<h2>Columns in the store</h2>
+<div class="card cols">{% for t, cols in schema.items() %}<b>{{ t }}</b><ul class="small">{% for c in cols %}<li>{{ c }}</li>{% endfor %}</ul>{% endfor %}</div>
+{% endblock %}

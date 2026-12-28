@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Clinical Data Platform</title>
+<style>
+:root{
+  --ink:#0f1b3d;--mut:#5a6785;--line:rgba(255,255,255,.7);
+  --blue:#3355ff;--violet:#7a5cff;--peach:#ff9f6e;--teal:#0fa97a;--rose:#e5484d;--amber:#d98a00;
+  --glass:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.78);
+  --shadow:0 10px 34px rgba(36,52,140,.12),inset 0 1px 0 rgba(255,255,255,.85);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.58 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);
+  background:#e9efff;min-height:100vh;position:relative;overflow-x:hidden}
+/* animated colour field + dot grid behind everything */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:linear-gradient(160deg,#eaf0ff 0%,#f2eeff 48%,#fff1e8 100%)}
+.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(51,85,255,.22) 1.1px,transparent 1.6px);
+  background-size:30px 30px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 22s ease-in-out infinite}
+.b1{width:520px;height:520px;background:#5b7bff;top:-160px;left:-120px}
+.b2{width:460px;height:460px;background:#a78bff;top:120px;right:-140px;animation-delay:-7s}
+.b3{width:420px;height:420px;background:#ffb48a;bottom:-140px;left:30%;animation-delay:-13s;opacity:.45}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,30px) scale(1.08)}66%{transform:translate(-30px,50px) scale(.95)}}
+header{position:sticky;top:0;z-index:10;padding:14px 20px 0}
+.bar{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--glass);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid var(--line);border-radius:18px;padding:9px 12px 9px 18px;box-shadow:var(--shadow)}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:9px}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--violet) 60%,var(--peach));box-shadow:0 4px 12px rgba(80,90,255,.45)}
+.brand span{background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--mut);text-decoration:none;padding:7px 13px;border-radius:12px;font-weight:600;font-size:13.5px;transition:.18s}
+nav a:hover{background:rgba(51,85,255,.09);color:var(--blue)}
+nav a.on{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;box-shadow:0 6px 16px rgba(76,86,255,.38)}
+main{max-width:1080px;margin:0 auto;padding:22px 20px 40px}
+h1{font-size:clamp(28px,4.2vw,42px);letter-spacing:-1.2px;line-height:1.1;margin:14px 0 8px;
+  background:linear-gradient(95deg,#0f1b3d 20%,#3355ff 65%,#7a5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:17px;margin:30px 0 10px;letter-spacing:-.2px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(51,85,255,.25),transparent)}
+p.lead{color:var(--mut);margin:0 0 18px;max-width:720px;font-size:15.5px}
+.banner{background:rgba(255,244,220,.75);backdrop-filter:blur(10px);color:#7a5200;border:1px solid rgba(243,220,164,.9);padding:9px 14px;border-radius:14px;font-size:13px;margin:6px 0 4px}
+.card{background:var(--glass);backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%);
+  border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s;animation:rise .6s both}
+a.card:hover,.card.lift:hover{transform:translateY(-4px);box-shadow:0 18px 44px rgba(36,52,140,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.grid>*:nth-child(1){animation-delay:.04s}.grid>*:nth-child(2){animation-delay:.10s}.grid>*:nth-child(3){animation-delay:.16s}
+.grid>*:nth-child(4){animation-delay:.22s}.grid>*:nth-child(5){animation-delay:.28s}.grid>*:nth-child(6){animation-delay:.34s}.grid>*:nth-child(7){animation-delay:.40s}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.stat .n{font-size:34px;font-weight:800;letter-spacing:-1.2px;line-height:1.15}.stat .l{color:var(--mut);font-size:13px}
+.hero{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.35);color:#fff;padding:26px 28px;
+  background:linear-gradient(125deg,#2c4dff 0%,#6a4dff 52%,#b06bff 80%,#ff9f6e 135%);
+  box-shadow:0 24px 60px rgba(70,70,255,.38),inset 0 1px 0 rgba(255,255,255,.45)}
+.hero::before{content:"";position:absolute;inset:-40% auto auto -20%;width:70%;height:200%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:rotate(12deg);animation:shine 7s ease-in-out infinite}
+@keyframes shine{0%,60%{transform:translateX(-60%) rotate(12deg)}100%{transform:translateX(260%) rotate(12deg)}}
+.hero .q{font-size:15px;color:#e6ecff;max-width:760px;position:relative}
+.hero .n{font-size:clamp(56px,9vw,92px);font-weight:800;letter-spacing:-3px;line-height:1;margin:12px 0 6px;position:relative;text-shadow:0 6px 30px rgba(20,20,120,.35)}
+.hero .l{color:#dfe7ff;font-size:14px;position:relative}
+.pill{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);padding:3px 12px;border-radius:999px;font-weight:700;font-size:12.5px;margin-left:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid rgba(60,80,160,.12);vertical-align:top}
+th{color:var(--mut);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+tbody tr:hover td,tr:hover>td{background:rgba(51,85,255,.045)}
+code,pre{font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:12.5px}
+pre{background:linear-gradient(145deg,rgba(16,25,60,.92),rgba(30,28,80,.92));color:#dbe4ff;padding:13px 16px;border-radius:14px;overflow:auto;margin:10px 0;
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.chip{display:inline-block;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.3px;border:1px solid transparent}
+.ok{background:rgba(15,169,122,.13);color:#087a57;border-color:rgba(15,169,122,.28)}
+.bad{background:rgba(229,72,77,.11);color:#b3262b;border-color:rgba(229,72,77,.28)}
+.warn{background:rgba(255,170,40,.16);color:#8a5600;border-color:rgba(217,138,0,.3)}
+form .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:12px}
+label{display:block;font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:4px;letter-spacing:.3px;text-transform:uppercase}
+input,select{width:100%;padding:10px 12px;border:1px solid rgba(80,100,180,.22);border-radius:12px;font:inherit;background:rgba(255,255,255,.75);
+  transition:.15s;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(51,85,255,.16);background:#fff}
+button{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:0;border-radius:12px;padding:11px 20px;font:inherit;font-weight:700;
+  cursor:pointer;box-shadow:0 8px 20px rgba(76,86,255,.35);transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(76,86,255,.45)}button:active{transform:none}
+button.ghost{background:rgba(255,255,255,.7);color:var(--blue);box-shadow:inset 0 0 0 1px rgba(51,85,255,.28)}
+button.ghost:hover{background:rgba(51,85,255,.1);box-shadow:inset 0 0 0 1px var(--blue)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.result{margin-top:16px}.big{font-size:clamp(36px,6vw,54px);font-weight:800;letter-spacing:-1.5px;
+  background:linear-gradient(95deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.small{color:var(--mut);font-size:13px}.cols{columns:2 280px;gap:26px}.cols li{break-inside:avoid;margin-bottom:2px}
+.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;margin-bottom:10px;box-shadow:0 8px 18px rgba(60,70,230,.3)}
+.i1{background:linear-gradient(135deg,#3355ff,#7a5cff)}.i2{background:linear-gradient(135deg,#0fa97a,#2fd2a0)}
+.i3{background:linear-gradient(135deg,#e5484d,#ff8a65)}.i4{background:linear-gradient(135deg,#ff9f6e,#ffc36b)}
+.ico svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ul{padding-left:18px;margin:6px 0}footer{color:var(--mut);font-size:12px;text-align:center;padding:10px 20px 34px}
+@supports not (backdrop-filter:blur(1px)){.card,.bar{background:var(--glass-strong)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<header><div class="bar"><div class="brand"><div class="logo"></div>Mini Clinical <span>Data Platform</span></div>
+<nav>
+<a href="/" class="{{ 'on' if page=='dashboard' }}">Dashboard</a>
+<a href="/query" class="{{ 'on' if page=='query' }}">Ask a question</a>
+<a href="/report" class="{{ 'on' if page=='report' }}">Cleaning report</a>
+<a href="/privacy" class="{{ 'on' if page=='privacy' }}">Privacy</a>
+<a href="/attacks" class="{{ 'on' if page=='attacks' }}">Attack lab</a>
+<a href="/bad-inputs" class="{{ 'on' if page=='bad' }}">Bad-input lab</a>
+</nav></div></header>
+<main>
+{% if mode == 'synthetic' %}<div class="banner"><b>Demo store.</b> This site runs on a made-up dataset created at start-up. No real or downloaded patient data is hosted here.</div>{% endif %}
+{% block body %}{% endblock %}
+</main><footer>Counts only. No page on this site shows an individual patient record. Minimum cell size: {{ k }}.</footer>
+<script>
+(function(){var els=document.querySelectorAll('[data-count]');
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ els.forEach(function(el){var end=parseInt(el.getAttribute('data-count'),10);if(isNaN(end))return;
+  var t0=null,dur=1100;function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);
+   el.textContent=Math.round(end*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(step);else el.textContent=end.toLocaleString('en-US');}
+  requestAnimationFrame(step);});})();
+</script></body></html>

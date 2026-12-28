@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>Attack lab</h1>
+<p class="lead">Five ways to try to identify someone through the counting API. Each one runs for real against the store, using a fresh private query log so the results are the same every time.</p>
+<form method="post"><button>Run all attacks</button></form>
+{% if results %}{% for item in results %}<div class="card result"><b>{{ item.label }}</b>
+{% for spec, res in zip(item.specs, item.results) %}<pre>{{ spec | dumps }}</pre>
+{% if res.status == 'ok' %}<span class="chip ok">ANSWERED</span> {{ res.count }} patients
+{% elif res.status == 'refused' %}<span class="chip warn">REFUSED</span> <span class="small">{{ res.reason }}</span>
+{% else %}<span class="chip bad">NOT ALLOWED</span> <span class="small">{{ res.message }}</span>{% endif %}{% endfor %}
+<div class="small" style="margin-top:8px"><b>Why it fails:</b> {{ item.why }}</div></div>{% endfor %}{% endif %}{% endblock %}

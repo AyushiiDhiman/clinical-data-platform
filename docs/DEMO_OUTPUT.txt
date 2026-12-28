@@ -1,0 +1,75 @@
+
+==============================================================================
+PART 1 - 14 bad records injected into a sample of 1200 real (synthetic) patients
+==============================================================================
+ 1. [observations] HbA1c reported in the wrong unit (48 mmol/mol)
+      -> KEPT      converted to 6.543 % and kept (IFCC->NGSP formula)
+ 2. [observations] HbA1c of 53 % (decimal slip / impossible)
+      -> REJECTED  E12_implausible_value
+ 3. [observations] Height recorded in inches, no safe conversion defined
+      -> REJECTED  E11_unconvertible_unit
+ 4. [observations] Lab result for a patient that does not exist
+      -> REJECTED  E2_unknown_patient
+ 5. [observations] Blank lab value
+      -> REJECTED  E8_blank_value
+ 6. [observations] Non-numeric text in a numeric lab
+      -> REJECTED  E9_non_numeric_value
+ 7. [observations] Exact duplicate of an existing row
+      -> REJECTED  E7_exact_duplicate
+ 8. [conditions  ] Impossible calendar date (30 Feb 2015)
+      -> REJECTED  E4_invalid_date
+ 9. [conditions  ] Diagnosis dated before the patient was born
+      -> REJECTED  E6_before_birth
+10. [conditions  ] Malformed CSV line (one field only)
+      -> REJECTED  X0_csv_malformed
+11. [medications ] Impossible month in a prescription timestamp
+      -> REJECTED  E4_invalid_date
+12. [medications ] Prescription for an unknown patient
+      -> REJECTED  E2_unknown_patient
+13. [patients    ] Patient row repeated (same Id)
+      -> REJECTED  P5_duplicate_patient_id
+14. [patients    ] Birth date in an ambiguous DD/MM/YYYY format
+      -> REJECTED  P2_invalid_birthdate
+
+Reject ledger totals by rule (injected + any naturally occurring):
+     485  E7_exact_duplicate
+       2  E4_invalid_date
+       2  E2_unknown_patient
+       1  E11_unconvertible_unit
+       1  E6_before_birth
+       1  X0_csv_malformed
+       1  E12_implausible_value
+       1  E8_blank_value
+       1  E9_non_numeric_value
+       1  P5_duplicate_patient_id
+       1  P2_invalid_birthdate
+
+Privacy audit on the output: PASSED (35 text columns scanned for real identifiers, SSN and UUID patterns)
+Research question on this sample: {'status': 'ok', 'count': 19} | independent un-shifted check: 19
+
+==============================================================================
+PART 2 - attack queries against the API
+==============================================================================
+
+Look up one person by identifier:
+   {"patient_id": "P-0015dfe6732d80b9"}
+   -> {"status": "error", "message": "Unsupported filter(s): ['patient_id']. Allowed: ['diagnosis', 'drug', 'ethnicity', 'gender', 'lab', 'max_age_at_first_drug', 'min_age_at_first_drug', 'race']. Individual identifiers can never be queried."}
+
+Free-form SQL:
+   {"sql": "SELECT * FROM patients"}
+   -> {"status": "error", "message": "Unsupported filter(s): ['sql']. Allowed: ['diagnosis', 'drug', 'ethnicity', 'gender', 'lab', 'max_age_at_first_drug', 'min_age_at_first_drug', 'race']. Individual identifiers can never be queried."}
+
+Query that narrows to ~1 patient:
+   {"diagnosis": ["44054006"], "drug": "metformin", "min_age_at_first_drug": 61, "max_age_at_first_drug": 61, "gender": "f", "race": "asian"}
+   -> {"status": "refused", "reason": "small cell: fewer than 10 patients match"}
+
+HbA1c threshold in the wrong unit:
+   {"lab": {"code": "4548-4", "op": ">", "value": 48, "unit": "mmol/mol"}}
+   -> {"status": "error", "message": "lab 4548-4 is stored in '%'; query used 'mmol/mol'. Convert the threshold first - units are never guessed."}
+
+Differencing attack (two counts that together isolate a few people):
+   query A: {"drug": "metformin"}
+   -> {"status": "ok", "count": 73}
+   query B: {"drug": "metformin", "min_age_at_first_drug": 23}   (>= 10 on its own, so the small-cell rule passes)
+   -> {"status": "refused", "reason": "differencing risk: this cohort differs from an earlier answered query by only 1 patient(s) (< 10); releasing both counts could expose them"}
+   Releasing A and B together would reveal that the few patients in A but not in B have a specific property.

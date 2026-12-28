@@ -1,0 +1,5 @@
+duckdb>=1.1
+pandas>=2.0
+flask>=3.0
+gunicorn>=22; sys_platform != "win32"
+pytest>=7.0
